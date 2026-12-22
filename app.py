@@ -10317,7 +10317,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     # ======================
     # COLUNAS ESPECÍFICAS DA PLANILHA
     # ======================
-    # Hard Skills (lado esquerdo)
     HARD_SKILLS = [
         'LER_PLANTAS_TECNICAS',
         'INSPECAO_VISUAL',
@@ -10331,7 +10330,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         'PLANTAS_TECNICAS'
     ]
 
-    # Soft Skills (lado direito)
     SOFT_SKILLS = [
         'COMUNICACAO',
         'LIDERANCA',
@@ -10350,29 +10348,27 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     # DESCRIÇÃO DE CADA HABILIDADE (USADA NO HTML A4)
     # ======================
     HABILIDADES_DESCRICAO = {
-        # HARD SKILLS
-        'LER_PLANTAS_TECNICAS': 'Capacidade de interpretar desenhos técnicos, cotas e especificações de produtos.',
-        'INSPECAO_VISUAL': 'Habilidade de identificar defeitos e não conformidades por meio da inspeção visual.',
-        'CHOQUE_TERMICO': 'Conhecimento e aplicação correta do processo de choque térmico em vidros.',
-        'MENTORIA': 'Capacidade de orientar e desenvolver colegas, compartilhando conhecimento técnico.',
-        'NORMAS_QUALIDADE': 'Conhecimento e cumprimento das normas e procedimentos de qualidade da Luvidarte.',
-        'SITEMA_ERP': 'Domínio da operação do sistema ERP para registro e consulta de informações.',
-        'EXPEDICAO': 'Conhecimento dos processos de expedição, embalagem e movimentação de produtos.',
-        'TRS': 'Conhecimento dos indicadores de TRS (Taxa de Rendimento e Sobrevivência) e sua aplicação.',
-        'OPERACAO_MAQUINA': 'Capacidade de operar máquinas e equipamentos com segurança e eficiência.',
-        'PLANTAS_TECNICAS': 'Conhecimento de plantas técnicas e fluxos de processo da produção.',
-        # SOFT SKILLS
-        'COMUNICACAO': 'Clareza e objetividade na comunicação com colegas, liderança e demais setores.',
-        'LIDERANCA': 'Capacidade de conduzir equipes, motivar pessoas e tomar decisões.',
-        'TRABALHO_EQUIPE': 'Colaboração, cooperação e respeito no ambiente de trabalho.',
-        'CRIATIVIDADE': 'Capacidade de propor ideias inovadoras e soluções criativas para problemas.',
-        'RESOLUCAO_PROBLEMAS': 'Habilidade de analisar situações e encontrar soluções eficazes.',
-        'ADAPTABILIDADE': 'Flexibilidade para lidar com mudanças de processo, demanda e ambiente.',
-        'AGILIDADE': 'Rapidez e destreza na execução das tarefas, mantendo a qualidade.',
-        'INTELIGENCIA_EMOCIONAL': 'Autocontrole, empatia e equilíbrio emocional nas relações de trabalho.',
+        'LER_PLANTAS_TECNICAS': 'Interpretar desenhos técnicos, cotas e especificações.',
+        'INSPECAO_VISUAL': 'Identificar defeitos e não conformidades visualmente.',
+        'CHOQUE_TERMICO': 'Aplicar corretamente o processo de choque térmico.',
+        'MENTORIA': 'Orientar e desenvolver colegas, compartilhando conhecimento.',
+        'NORMAS_QUALIDADE': 'Cumprir normas e procedimentos de qualidade.',
+        'SITEMA_ERP': 'Operar o sistema ERP para registro e consulta.',
+        'EXPEDICAO': 'Conhecer processos de expedição e movimentação.',
+        'TRS': 'Conhecer e aplicar indicadores de TRS.',
+        'OPERACAO_MAQUINA': 'Operar máquinas com segurança e eficiência.',
+        'PLANTAS_TECNICAS': 'Conhecer plantas técnicas e fluxos de processo.',
+        'COMUNICACAO': 'Clareza e objetividade na comunicação.',
+        'LIDERANCA': 'Conduzir equipes, motivar e decidir.',
+        'TRABALHO_EQUIPE': 'Colaboração e respeito no ambiente de trabalho.',
+        'CRIATIVIDADE': 'Propor ideias inovadoras e soluções criativas.',
+        'RESOLUCAO_PROBLEMAS': 'Analisar situações e encontrar soluções eficazes.',
+        'ADAPTABILIDADE': 'Flexibilidade diante de mudanças.',
+        'AGILIDADE': 'Rapidez e destreza na execução das tarefas.',
+        'INTELIGENCIA_EMOCIONAL': 'Autocontrole, empatia e equilíbrio emocional.',
         'ASSIDUIDADE': 'Frequência e comparecimento regular ao trabalho.',
-        'PONTUALIDADE': 'Cumprimento rigoroso dos horários de trabalho e prazos.',
-        'PROATIVIDADE': 'Iniciativa para agir antes de ser cobrado e propor melhorias.',
+        'PONTUALIDADE': 'Cumprimento rigoroso de horários e prazos.',
+        'PROATIVIDADE': 'Iniciativa para agir e propor melhorias.',
     }
 
     # ======================
@@ -10381,40 +10377,30 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     @retry_on_quota()
     @st.cache_data(ttl=300)
     def carregar_dados_habilidades():
-        """
-        Carrega os dados da planilha de Mapeamento de Habilidades
-        """
         try:
             client = get_gspread_client()
             if client is None:
                 st.error("❌ Erro ao conectar ao Google Sheets")
                 return pd.DataFrame(), [], []
 
-            # Abrir planilha de Habilidades
             spreadsheet = client.open_by_key(ID_PLANILHA_HABILIDADES)
 
-            # Tentar abrir a aba HABILIDADES
             try:
                 sheet = spreadsheet.worksheet(ABA_HABILIDADES)
             except Exception as e:
                 st.error(f"❌ Aba '{ABA_HABILIDADES}' não encontrada na planilha. Erro: {e}")
                 return pd.DataFrame(), [], []
 
-            # Ler todos os dados
             todos_dados = sheet.get_all_values()
-
             if len(todos_dados) < 2:
                 st.info("📭 Nenhum dado encontrado na planilha.")
                 return pd.DataFrame(), [], []
 
-            # Cabeçalho na primeira linha
             cabecalho = todos_dados[0]
             valores = todos_dados[1:]
 
-            # Criar DataFrame
             df = pd.DataFrame(valores, columns=cabecalho)
 
-            # Limpar nomes das colunas (remover espaços e acentos)
             df.columns = df.columns.str.strip().str.upper()
             df.columns = df.columns.str.replace(' ', '_')
             df.columns = df.columns.str.replace('Ç', 'C')
@@ -10425,10 +10411,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             df.columns = df.columns.str.replace('Ó', 'O')
             df.columns = df.columns.str.replace('Ú', 'U')
 
-            # Mapeamento de colunas esperadas
             colunas_esperadas = ['COLABORADOR', 'FUNCAO', 'TURNO', 'SETOR'] + HARD_SKILLS + SOFT_SKILLS
-
-            # Verificar quais colunas existem
             colunas_existentes = [col for col in colunas_esperadas if col in df.columns]
 
             if not colunas_existentes:
@@ -10436,17 +10419,13 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 st.write("Colunas encontradas:", list(df.columns)[:10])
                 return pd.DataFrame(), [], []
 
-            # Manter apenas colunas existentes
             df = df[colunas_existentes]
 
-            # Converter colunas numéricas (Hard e Soft Skills)
             for col in HARD_SKILLS + SOFT_SKILLS:
                 if col in df.columns:
                     df[col] = pd.to_numeric(df[col], errors='coerce').fillna(0)
-                    # Limitar entre 0 e 10
                     df[col] = df[col].clip(0, 10)
 
-            # Remover linhas sem colaborador
             if 'COLABORADOR' in df.columns:
                 df = df[df['COLABORADOR'].astype(str).str.strip() != '']
                 df = df[df['COLABORADOR'].astype(str).str.strip() != 'nan']
@@ -10454,19 +10433,16 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 st.warning("⚠️ Coluna 'COLABORADOR' não encontrada na planilha.")
                 return pd.DataFrame(), [], []
 
-            # Padronizar turno
             if 'TURNO' in df.columns:
                 df['TURNO'] = df['TURNO'].astype(str).str.strip().str.upper()
                 df['TURNO'] = df['TURNO'].apply(lambda x: 'M' if x in ['M', 'MANHÃ', 'MANHA'] else 'T' if x in ['T', 'TARDE'] else 'N' if x in ['N', 'NOITE'] else x)
 
-            # Padronizar função e setor
             if 'FUNCAO' in df.columns:
                 df['FUNCAO'] = df['FUNCAO'].astype(str).str.strip()
 
             if 'SETOR' in df.columns:
                 df['SETOR'] = df['SETOR'].astype(str).str.strip()
 
-            # Identificar quais Hard Skills existem
             hard_existentes = [col for col in HARD_SKILLS if col in df.columns]
             soft_existentes = [col for col in SOFT_SKILLS if col in df.columns]
 
@@ -10478,109 +10454,86 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
 
     # ======================
     # FUNÇÃO PARA CRIAR GRÁFICO DE TEIA (RADAR) UNIFICADO
-    # FUNDO BRANCO (SEM LILÁS)
+    # FUNDO BRANCO - SEM LILÁS - SEM ESPAÇO ENTRE EIXOS
     # ======================
     def criar_grafico_teia_unificado(colaborador_data, nome, funcao, turno, setor, hard_cols, soft_cols):
         """
-        Cria um único gráfico de teia (radar) com Hard Skills e Soft Skills
-        Hard Skills do lado esquerdo, Soft Skills do lado direito
-        FUNDO BRANCO PURO (sem lilás)
+        Cria um único gráfico de teia (radar) com Hard Skills e Soft Skills.
+        - Fundo BRANCO puro (sem lilás)
+        - Polígono único fechado corretamente (sem gap entre último e primeiro eixo)
+        - Preenchimento azul suave (Hard) e roxo suave (Soft) apenas DENTRO do polígono
         """
-        # Separar dados
         hard_values = [colaborador_data.get(col, 0) for col in hard_cols]
         soft_values = [colaborador_data.get(col, 0) for col in soft_cols]
 
-        # Verificar se há dados
         if sum(hard_values) == 0 and sum(soft_values) == 0:
             return None
 
-        # Unir todas as habilidades (Hard + Soft)
         all_skills = hard_cols + soft_cols
         all_values = hard_values + soft_values
 
-        # Número total de variáveis
         N = len(all_skills)
-
-        # Ângulos para cada variável
         angles = np.linspace(0, 2 * np.pi, N, endpoint=False).tolist()
-        angles += angles[:1]  # Fechar o polígono
+        angles += angles[:1]  # Fecha o polígono
 
-        # Valores (fechar o polígono)
         values = all_values + all_values[:1]
 
-        # Criar figura - FUNDO BRANCO
+        # ===== FIGURA COM FUNDO BRANCO =====
         fig = plt.figure(figsize=(10, 8), facecolor='#FFFFFF')
         fig.patch.set_facecolor('#FFFFFF')
 
-        # Criar subplot polar - FUNDO BRANCO
         ax = fig.add_subplot(111, projection='polar')
         ax.set_facecolor('#FFFFFF')
 
-        # Plotar o polígono principal
-        ax.plot(angles, values, 'o-', linewidth=2.5, color=THEME['accent_cyan'], alpha=0.8)
+        # ===== PREENCHIMENTO ÚNICO DO POLÍGONO (SEM LILÁS, SEM GAP) =====
+        # Um único fill cobre todo o polígono com transparência baixa.
+        # A cor base é azul (Hard). As Soft Skills ficam visualmente
+        # diferenciadas pelos marcadores e labels roxos, mas SEM criar
+        # um "leque" roxo entre os eixos.
+        ax.fill(angles, values, color=THEME['accent_cyan'], alpha=0.15)
+        ax.plot(angles, values, 'o-', linewidth=2.5, color=THEME['accent_cyan'], alpha=0.9)
 
-        # Preencher com cor personalizada (gradiente)
-        for i in range(N):
-            angle1 = angles[i]
-            angle2 = angles[i + 1] if i + 1 < len(angles) else angles[0]
-            value1 = values[i]
-            value2 = values[i + 1] if i + 1 < len(values) else values[0]
+        # ===== MARCADORES DIFERENCIADOS POR TIPO =====
+        # Hard = azul, Soft = roxo (só nos pontos, não no preenchimento)
+        for i, (angle, value) in enumerate(zip(angles[:-1], all_values)):
+            cor = THEME['accent_cyan'] if i < len(hard_cols) else THEME['accent_purple']
+            ax.plot(angle, value, 'o', markersize=7, color=cor,
+                    markeredgecolor='white', markeredgewidth=1.2, zorder=5)
 
-            if i < len(hard_cols):
-                color = THEME['accent_cyan']
-                alpha_fill = 0.2
-            else:
-                color = THEME['accent_purple']
-                alpha_fill = 0.2
-
-            theta = np.linspace(angle1, angle2, 20)
-            ax.fill_between(theta, 0, np.interp(theta, [angle1, angle2], [value1, value2]),
-                            color=color, alpha=alpha_fill)
-
-        # Configurar labels
+        # ===== LABELS DOS EIXOS =====
         ax.set_xticks(angles[:-1])
-
-        labels = []
-        for i, skill in enumerate(all_skills):
-            label = skill.replace('_', ' ').title()
-            labels.append(label)
-
+        labels = [skill.replace('_', ' ').title() for skill in all_skills]
         ax.set_xticklabels(labels, fontsize=8, fontweight='bold')
 
-        # Colorir os labels
         for i, label in enumerate(ax.get_xticklabels()):
             if i < len(hard_cols):
                 label.set_color(THEME['accent_cyan'])
             else:
                 label.set_color(THEME['accent_purple'])
 
-        # Limites - escala máxima 5
+        # ===== ESCALA E GRID =====
         ax.set_ylim(0, 5)
         ax.set_yticks([1, 2, 3, 4, 5])
-        ax.set_yticklabels(['1', '2', '3', '4', '5'], fontsize=7)
-        ax.grid(True, alpha=0.3, color='#E0E0E0')
+        ax.set_yticklabels(['1', '2', '3', '4', '5'], fontsize=7, color='#605E5C')
+        ax.grid(True, alpha=0.3, color='#E0E0E0', linewidth=0.8)
+        ax.spines['polar'].set_color('#D1D1D1')
 
-        # Adicionar valores nas pontas
-        for i, (angle, value, skill) in enumerate(zip(angles[:-1], all_values, all_skills)):
+        # ===== VALORES NAS PONTAS =====
+        for i, (angle, value) in enumerate(zip(angles[:-1], all_values)):
             if value > 0:
-                if i < len(hard_cols):
-                    val_color = THEME['accent_cyan']
-                else:
-                    val_color = THEME['accent_purple']
-
+                cor = THEME['accent_cyan'] if i < len(hard_cols) else THEME['accent_purple']
                 ax.annotate(f'{value:.0f}',
                             xy=(angle, value),
-                            xytext=(0, 6),
+                            xytext=(0, 8),
                             textcoords='offset points',
                             ha='center', va='center',
                             fontsize=7, fontweight='bold',
-                            color=val_color,
+                            color=cor,
                             bbox=dict(boxstyle='round,pad=0.15',
-                                      facecolor='white', alpha=0.85,
-                                      edgecolor=val_color,
-                                      linewidth=1))
+                                      facecolor='white', alpha=0.9,
+                                      edgecolor=cor, linewidth=0.8))
 
-        # ===== TÍTULO PRINCIPAL DA FIGURA =====
+        # ===== TÍTULO =====
         titulo_principal = f"👤 {nome}"
         if funcao and str(funcao).strip() and str(funcao).strip().lower() != 'nan':
             titulo_principal += f" | 📋 {funcao}"
@@ -10589,18 +10542,19 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         if setor and str(setor).strip() and str(setor).strip().lower() != 'nan':
             titulo_principal += f" | 🏢 {setor}"
 
-        fig.suptitle(titulo_principal, fontsize=15, fontweight='bold',
+        fig.suptitle(titulo_principal, fontsize=14, fontweight='bold',
                      color=THEME['text_primary'], y=1.02)
 
-        # ===== ADICIONAR LEGENDA =====
+        # ===== LEGENDA =====
         from matplotlib.patches import Patch
         legend_elements = [
             Patch(facecolor=THEME['accent_cyan'], alpha=0.3, label='🛠️ Hard Skills'),
             Patch(facecolor=THEME['accent_purple'], alpha=0.3, label='💡 Soft Skills')
         ]
-        ax.legend(handles=legend_elements, loc='upper right', bbox_to_anchor=(1.08, 1.08), fontsize=9)
+        ax.legend(handles=legend_elements, loc='upper right',
+                  bbox_to_anchor=(1.10, 1.10), fontsize=9, framealpha=0.9)
 
-        # Adicionar médias no rodapé
+        # ===== MÉDIAS NO RODAPÉ =====
         media_hard = sum(hard_values) / len(hard_values) if hard_values else 0
         media_soft = sum(soft_values) / len(soft_values) if soft_values else 0
 
@@ -10613,16 +10567,19 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
 
     # ======================
     # FUNÇÃO PARA GERAR SVG DA TEIA (PARA HTML A4)
+    # POLÍGONO ÚNICO FECHADO - SEM GAP - FUNDO BRANCO
     # ======================
-    def _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=680):
+    def _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=560):
         """
         Gera SVG inline do gráfico teia com fundo branco puro.
-        Hard Skills em azul, Soft Skills em roxo.
+        - Polígono único fechado (sem gap entre último e primeiro eixo)
+        - Hard Skills: marcadores azuis; Soft Skills: marcadores roxos
+        - Preenchimento único azul suave (sem lilás)
         """
         cx = cy = tamanho / 2
         raio = tamanho * 0.36
         n = len(all_skills)
-        max_val = 5  # escala máxima (0-5)
+        max_val = 5
 
         def ponto(i, valor):
             ang = -_math.pi / 2 + (2 * _math.pi * i / n)
@@ -10640,7 +10597,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 f'<polygon points="{" ".join(pts)}" fill="none" stroke="#E0E0E0" stroke-width="1"/>'
             )
 
-        # Eixos (linhas radiais)
+        # Eixos radiais
         linhas = []
         for i in range(n):
             x, y = ponto(i, max_val)
@@ -10648,29 +10605,32 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="#D1D1D1" stroke-width="1"/>'
             )
 
-        # Polígono dos dados
+        # Polígono dos dados - FECHADO CORRETAMENTE (sem gap)
         pts_dados = []
         for i, v in enumerate(all_values):
             x, y = ponto(i, v)
             pts_dados.append(f"{x:.1f},{y:.1f}")
         poligono = (
             f'<polygon points="{" ".join(pts_dados)}" '
-            f'fill="rgba(0,120,212,0.20)" stroke="#0078D4" stroke-width="2.5"/>'
+            f'fill="rgba(0,120,212,0.15)" stroke="#0078D4" stroke-width="2.5" stroke-linejoin="round"/>'
         )
 
-        # Pontos
+        # Pontos (Hard = azul, Soft = roxo)
         pontos = []
         for i, v in enumerate(all_values):
             x, y = ponto(i, v)
             cor = "#0078D4" if i < hard_count else "#6B46C1"
-            pontos.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{cor}"/>')
+            pontos.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{cor}" '
+                f'stroke="#FFFFFF" stroke-width="1.5"/>'
+            )
 
         # Labels dos eixos
         labels = []
         for i, skill in enumerate(all_skills):
             ang = -_math.pi / 2 + (2 * _math.pi * i / n)
-            lx = cx + (raio + 46) * _math.cos(ang)
-            ly = cy + (raio + 46) * _math.sin(ang)
+            lx = cx + (raio + 40) * _math.cos(ang)
+            ly = cy + (raio + 40) * _math.sin(ang)
             anchor = "middle"
             if _math.cos(ang) > 0.3:
                 anchor = "start"
@@ -10680,21 +10640,21 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             label_txt = skill.replace('_', ' ').title()
             labels.append(
                 f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" '
-                f'font-family="Barlow, Arial, sans-serif" font-size="10.5" font-weight="700" '
+                f'font-family="Barlow, Arial, sans-serif" font-size="9.5" font-weight="700" '
                 f'fill="{cor_txt}">{label_txt}</text>'
             )
 
-        # Valores numéricos próximos aos pontos
+        # Valores numéricos
         valores_txt = []
         for i, v in enumerate(all_values):
             if v > 0:
                 ang = -_math.pi / 2 + (2 * _math.pi * i / n)
-                vx = cx + (raio * (v / max_val) + 14) * _math.cos(ang)
-                vy = cy + (raio * (v / max_val) + 14) * _math.sin(ang)
+                vx = cx + (raio * (v / max_val) + 13) * _math.cos(ang)
+                vy = cy + (raio * (v / max_val) + 13) * _math.sin(ang)
                 cor_txt = "#0078D4" if i < hard_count else "#6B46C1"
                 valores_txt.append(
                     f'<text x="{vx:.1f}" y="{vy:.1f}" text-anchor="middle" '
-                    f'font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" '
+                    f'font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" '
                     f'fill="{cor_txt}">{v:.0f}</text>'
                 )
 
@@ -10712,18 +10672,18 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         return svg
 
     # ======================
-    # FUNÇÃO PARA GERAR HTML A4
+    # FUNÇÃO PARA GERAR HTML A4 (UMA PÁGINA SÓ)
     # ======================
     def gerar_html_a4_habilidades(nome, funcao, turno, setor, all_skills, all_values, hard_count):
         """
-        Gera HTML em padrão A4 com:
+        Gera HTML em padrão A4 com TUDO em UMA PÁGINA:
           - Título "Gráfico Teia de Aranha"
           - Dados do funcionário + data de emissão
-          - Gráfico teia centralizado e grande
-          - Estatísticas + descrição de cada eixo
+          - Gráfico teia centralizado e grande (560px)
+          - Estatísticas + tabela de descrições compacta
           - Campos de assinatura: Engenharia, Diretoria, Qualidade e RH
         """
-        svg = _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=680)
+        svg = _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=560)
         data_emissao = datetime.now().strftime("%d/%m/%Y %H:%M")
 
         hard_values = all_values[:hard_count]
@@ -10733,7 +10693,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         media_soft = sum(soft_values) / len(soft_values) if soft_values else 0
         media_geral = sum(all_values) / len(all_values) if all_values else 0
 
-        # Maior e menor
         if all_values:
             maior = max(all_values)
             menor = min(all_values)
@@ -10743,20 +10702,20 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             maior = menor = 0
             eixo_maior = eixo_menor = "—"
 
-        # Tabela de habilidades
+        # Tabela compacta de habilidades (2 colunas por linha para caber em 1 página)
         linhas_notas = ""
         for i, (skill, valor) in enumerate(zip(all_skills, all_values)):
             nome_hab = skill.replace('_', ' ').title()
-            tipo = "Hard Skill" if i < hard_count else "Soft Skill"
+            tipo = "Hard" if i < hard_count else "Soft"
             cor_tipo = "#0078D4" if i < hard_count else "#6B46C1"
             descricao = HABILIDADES_DESCRICAO.get(skill, "")
             cor_nota = "#107C10" if valor >= 4 else ("#E86C2C" if valor >= 2.5 else "#E81123")
             linhas_notas += f'''
             <tr>
-                <td style="padding:5px 8px;border-bottom:1px solid #E0E0E0;font-weight:600;color:#1E1E1E;font-size:9.5px;">{nome_hab}</td>
-                <td style="padding:5px 8px;border-bottom:1px solid #E0E0E0;text-align:center;font-size:8px;font-weight:700;color:{cor_tipo};">{tipo}</td>
-                <td style="padding:5px 8px;border-bottom:1px solid #E0E0E0;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:{cor_nota};font-size:10px;">{valor:.0f}/5</td>
-                <td style="padding:5px 8px;border-bottom:1px solid #E0E0E0;color:#605E5C;font-size:8.5px;">{descricao}</td>
+                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;font-weight:600;color:#1E1E1E;font-size:8px;">{nome_hab}</td>
+                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;text-align:center;font-size:7px;font-weight:700;color:{cor_tipo};">{tipo}</td>
+                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:{cor_nota};font-size:8.5px;">{valor:.0f}/5</td>
+                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;color:#605E5C;font-size:7.5px;">{descricao}</td>
             </tr>
             '''
 
@@ -10766,35 +10725,41 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
 <meta charset="UTF-8">
 <title>Gráfico Teia de Aranha - {nome}</title>
 <style>
-    @page {{ size: A4; margin: 10mm; }}
+    @page {{ size: A4 portrait; margin: 8mm; }}
     * {{ box-sizing: border-box; }}
+    html, body {{
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }}
     body {{
         font-family: 'Barlow', Arial, sans-serif;
         color: #1E1E1E;
         background: #FFFFFF;
-        margin: 0;
-        padding: 0;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }}
     .page {{
-        width: 190mm;
-        min-height: 277mm;
+        width: 194mm;
+        height: 281mm;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
+        page-break-inside: avoid;
+        overflow: hidden;
     }}
     .header {{
         border-bottom: 3px solid #6B46C1;
-        padding-bottom: 8px;
-        margin-bottom: 10px;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
+        flex-shrink: 0;
     }}
     .header .title {{
         font-family: 'Rajdhani', Arial, sans-serif;
-        font-size: 24px;
+        font-size: 20px;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -10802,40 +10767,41 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     }}
     .header .subtitle {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 8px;
+        font-size: 7px;
         letter-spacing: 0.2em;
         text-transform: uppercase;
         color: #605E5C;
     }}
     .header .emissao {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 8.5px;
+        font-size: 7.5px;
         color: #605E5C;
         text-align: right;
     }}
     .info-grid {{
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 6px 20px;
+        gap: 4px 16px;
         background: #F8F9FC;
         border: 1px solid #D1D1D1;
-        border-radius: 6px;
-        padding: 10px 14px;
-        margin-bottom: 10px;
+        border-radius: 5px;
+        padding: 6px 10px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
     }}
     .info-item {{
-        font-size: 10px;
+        font-size: 9px;
         display: flex;
-        gap: 8px;
+        gap: 6px;
         align-items: baseline;
     }}
     .info-item .label {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 8px;
+        font-size: 7px;
         text-transform: uppercase;
         letter-spacing: 0.1em;
         color: #605E5C;
-        min-width: 78px;
+        min-width: 70px;
     }}
     .info-item .value {{
         font-weight: 600;
@@ -10843,117 +10809,124 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         flex: 1;
         border-bottom: 1px solid #C0C0C0;
         padding-bottom: 1px;
-        font-size: 10.5px;
+        font-size: 9.5px;
     }}
     .chart-area {{
         display: flex;
         justify-content: center;
         align-items: center;
-        margin: 4px 0 8px 0;
-        flex: 1;
+        margin: 2px 0 4px 0;
+        flex-shrink: 0;
     }}
     .chart-area svg {{
         max-width: 100%;
         height: auto;
+        max-height: 118mm;
     }}
     .section-title {{
         font-family: 'Rajdhani', Arial, sans-serif;
-        font-size: 13px;
+        font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: #6B46C1;
         border-bottom: 1px solid #D1D1D1;
-        padding-bottom: 3px;
-        margin: 8px 0 6px 0;
+        padding-bottom: 2px;
+        margin: 4px 0 4px 0;
+        flex-shrink: 0;
     }}
     .stats-grid {{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        margin-bottom: 10px;
+        gap: 6px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
     }}
     .stat-card {{
         background: #FFFFFF;
         border: 1px solid #D1D1D1;
         border-top: 2px solid #6B46C1;
-        border-radius: 6px;
-        padding: 6px 8px;
+        border-radius: 5px;
+        padding: 4px 6px;
         text-align: center;
     }}
     .stat-card .stat-label {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 7px;
+        font-size: 6px;
         text-transform: uppercase;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.1em;
         color: #605E5C;
-        margin-bottom: 3px;
+        margin-bottom: 2px;
     }}
     .stat-card .stat-value {{
         font-family: 'Rajdhani', Arial, sans-serif;
-        font-size: 19px;
+        font-size: 16px;
         font-weight: 700;
         color: #6B46C1;
         line-height: 1;
     }}
     .stat-card .stat-sub {{
-        font-size: 7.5px;
+        font-size: 6.5px;
         color: #605E5C;
-        margin-top: 2px;
+        margin-top: 1px;
     }}
     table.notas {{
         width: 100%;
         border-collapse: collapse;
-        font-size: 9px;
-        margin-bottom: 10px;
+        font-size: 8px;
+        margin-bottom: 4px;
+        flex-shrink: 1;
+        overflow: hidden;
     }}
     table.notas th {{
         background: #F8F9FC;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 7.5px;
+        font-size: 6.5px;
         text-transform: uppercase;
         letter-spacing: 0.1em;
         color: #6B46C1;
-        padding: 5px 8px;
-        border-bottom: 2px solid #6B46C1;
+        padding: 3px 6px;
+        border-bottom: 1.5px solid #6B46C1;
         text-align: left;
     }}
     .assinaturas {{
         margin-top: auto;
-        padding-top: 14px;
+        padding-top: 8px;
         border-top: 1px solid #D1D1D1;
+        flex-shrink: 0;
     }}
     .assinaturas-grid {{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
+        gap: 10px;
     }}
     .assinatura {{
         text-align: center;
     }}
     .assinatura .linha {{
         border-top: 1px solid #1E1E1E;
-        margin: 30px 4px 4px 4px;
+        margin: 26px 4px 3px 4px;
     }}
     .assinatura .cargo {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 8px;
+        font-size: 7px;
         text-transform: uppercase;
         letter-spacing: 0.1em;
         color: #1E1E1E;
         font-weight: 700;
     }}
     .assinatura .nome {{
-        font-size: 8px;
+        font-size: 7px;
         color: #605E5C;
-        margin-top: 2px;
+        margin-top: 1px;
     }}
     .footer {{
-        margin-top: 6px;
+        margin-top: 4px;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 7px;
+        font-size: 6.5px;
         color: #9ca3af;
         text-align: right;
+        flex-shrink: 0;
     }}
 </style>
 </head>
@@ -11021,8 +10994,8 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     <table class="notas">
         <thead>
             <tr>
-                <th style="width:22%;">Habilidade</th>
-                <th style="width:11%;text-align:center;">Tipo</th>
+                <th style="width:24%;">Habilidade</th>
+                <th style="width:9%;text-align:center;">Tipo</th>
                 <th style="width:9%;text-align:center;">Nota</th>
                 <th>Descrição</th>
             </tr>
@@ -11089,7 +11062,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         </div>
         """, unsafe_allow_html=True)
 
-        # Filtro de Colaborador
         if 'COLABORADOR' in df.columns:
             colaboradores = sorted([str(c) for c in df['COLABORADOR'].dropna().unique() if str(c).strip() and str(c).strip().lower() != 'nan'])
             colaborador_selecionado = st.selectbox(
@@ -11101,7 +11073,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             colaborador_selecionado = "(Todos)"
             st.warning("⚠️ Coluna 'COLABORADOR' não encontrada")
 
-        # Filtro de Turno
         if 'TURNO' in df.columns:
             turnos = sorted([str(t) for t in df['TURNO'].dropna().unique() if str(t).strip() and str(t).strip().lower() != 'nan'])
             turno_selecionado = st.selectbox(
@@ -11112,7 +11083,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         else:
             turno_selecionado = "(Todos)"
 
-        # Filtro de Função
         if 'FUNCAO' in df.columns:
             funcoes = sorted([str(f) for f in df['FUNCAO'].dropna().unique() if str(f).strip() and str(f).strip().lower() != 'nan'])
             funcao_selecionada = st.selectbox(
@@ -11123,7 +11093,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         else:
             funcao_selecionada = "(Todos)"
 
-        # Filtro de Setor
         if 'SETOR' in df.columns:
             setores = sorted([str(s) for s in df['SETOR'].dropna().unique() if str(s).strip() and str(s).strip().lower() != 'nan'])
             setor_selecionado = st.selectbox(
@@ -11138,7 +11107,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         st.caption("📌 Selecione um colaborador ou use filtros para refinar")
         st.caption(f"📊 {len(df)} colaboradores cadastrados")
 
-        # Informações das colunas detectadas
         if hard_cols:
             st.caption(f"🛠️ Hard Skills: {len(hard_cols)}")
         if soft_cols:
@@ -11190,31 +11158,24 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         st.warning("⚠️ Nenhum colaborador encontrado com os filtros selecionados.")
         st.stop()
 
-    # Helper: gera nome de arquivo seguro
     def _nome_arquivo_html(nome_colab):
         base = sanitize_filename_ar(str(nome_colab))
         return f"teia_aranha_{base}_{datetime.now().strftime('%Y%m%d')}.html"
 
-    # Se um colaborador específico foi selecionado, mostrar apenas ele
     if colaborador_selecionado != "(Todos)":
-        # Mostrar gráfico de teia do colaborador específico
         row = df_filtrado.iloc[0]
         nome = row.get('COLABORADOR', 'Não definido')
         funcao = row.get('FUNCAO', '')
         turno = row.get('TURNO', '')
         setor = row.get('SETOR', '')
 
-        # Criar dicionário com dados do colaborador
         dados_colaborador = row.to_dict()
-
-        # Criar gráfico de teia unificado
         fig = criar_grafico_teia_unificado(dados_colaborador, nome, funcao, turno, setor, hard_cols, soft_cols)
 
         if fig:
             st.pyplot(fig)
             plt.close(fig)
 
-            # ===== BOTÃO GERAR HTML A4 =====
             all_skills = hard_cols + soft_cols
             all_values = [float(row.get(c, 0)) for c in all_skills]
             html_a4 = gerar_html_a4_habilidades(
@@ -11231,14 +11192,11 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         else:
             st.info(f"📭 Nenhum dado de habilidade disponível para {nome}")
 
-        # Mostrar tabela de habilidades detalhada
         with st.expander("📊 Ver detalhamento de habilidades", expanded=False):
             dados_habilidades = []
-
             for col in hard_cols + soft_cols:
                 valor = row.get(col, 0)
                 if valor > 0:
-                    # Formatar nome da habilidade para exibição
                     nome_habilidade = col.replace('_', ' ').title()
                     tipo = '🛠️ Hard Skill' if col in hard_cols else '💡 Soft Skill'
                     dados_habilidades.append({
@@ -11249,29 +11207,21 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
 
             if dados_habilidades:
                 df_detalhes = pd.DataFrame(dados_habilidades)
-                # Ordenar por tipo e depois por nível
                 df_detalhes = df_detalhes.sort_values(['Tipo', 'Nível'], ascending=[True, False])
                 st.dataframe(df_detalhes, use_container_width=True, hide_index=True)
             else:
                 st.info("📭 Nenhuma habilidade registrada")
 
     else:
-        # Mostrar gráficos em grade para todos os colaboradores filtrados
         st.markdown(f"### 📊 Gráficos de Habilidades por Colaborador")
         st.caption(f"Exibindo {len(df_filtrado)} colaboradores")
 
-        # Número de colunas por linha - 2 gráficos por linha para melhor visualização
         cols_per_row = 2
-
-        # Criar uma lista de índices para iterar
         indices = list(range(len(df_filtrado)))
 
-        # Agrupar de 2 em 2
         for i in range(0, len(indices), cols_per_row):
-            # Criar colunas
             cols = st.columns(cols_per_row)
 
-            # Para cada coluna, processar um colaborador
             for j in range(cols_per_row):
                 idx = i + j
                 if idx < len(df_filtrado):
@@ -11289,7 +11239,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                             st.pyplot(fig)
                             plt.close(fig)
 
-                            # ===== BOTÃO GERAR HTML A4 =====
                             all_skills = hard_cols + soft_cols
                             all_values = [float(row.get(c, 0)) for c in all_skills]
                             html_a4 = gerar_html_a4_habilidades(
@@ -11306,9 +11255,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                         else:
                             st.info(f"📭 Sem dados: {nome}")
 
-        # Adicionar botão para expandir todos os gráficos
         with st.expander("📋 Ver todos os colaboradores em lista", expanded=False):
-            # Criar tabela resumo
             dados_resumo = []
             for _, row in df_filtrado.iterrows():
                 nome = row.get('COLABORADOR', 'Não definido')
@@ -11316,7 +11263,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 turno = row.get('TURNO', '')
                 setor = row.get('SETOR', '')
 
-                # Calcular médias
                 hard_vals = [row.get(col, 0) for col in hard_cols] if hard_cols else [0]
                 soft_vals = [row.get(col, 0) for col in soft_cols] if soft_cols else [0]
 
@@ -11355,8 +11301,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             if medias_hard:
                 df_medias_hard = pd.DataFrame(list(medias_hard.items()), columns=['Habilidade', 'Média'])
                 df_medias_hard = df_medias_hard.sort_values('Média', ascending=False)
-
-                # Formatar nomes para exibição
                 df_medias_hard['Habilidade'] = df_medias_hard['Habilidade'].str.replace('_', ' ').str.title()
 
                 fig, ax = plt.subplots(figsize=(8, 5), facecolor='#FFFFFF')
@@ -11397,8 +11341,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             if medias_soft:
                 df_medias_soft = pd.DataFrame(list(medias_soft.items()), columns=['Habilidade', 'Média'])
                 df_medias_soft = df_medias_soft.sort_values('Média', ascending=False)
-
-                # Formatar nomes para exibição
                 df_medias_soft['Habilidade'] = df_medias_soft['Habilidade'].str.replace('_', ' ').str.title()
 
                 fig, ax = plt.subplots(figsize=(8, 5), facecolor='#FFFFFF')
@@ -11433,13 +11375,11 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     # ======================
     with st.expander("📋 Matriz de Habilidades - Todos os Colaboradores", expanded=False):
         if not df_filtrado.empty:
-            # Selecionar colunas para exibir
             colunas_base = ['COLABORADOR', 'FUNCAO', 'TURNO', 'SETOR']
             colunas_base_existentes = [c for c in colunas_base if c in df_filtrado.columns]
 
             df_exibicao = df_filtrado[colunas_base_existentes].copy()
 
-            # Renomear colunas para exibição
             rename_map = {
                 'COLABORADOR': 'Colaborador',
                 'FUNCAO': 'Função',
@@ -11448,19 +11388,16 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             }
             df_exibicao = df_exibicao.rename(columns={k: v for k, v in rename_map.items() if k in df_exibicao.columns})
 
-            # Calcular médias
             if hard_cols:
                 df_exibicao['Média Hard Skills'] = df_filtrado[hard_cols].mean(axis=1).round(1)
             if soft_cols:
                 df_exibicao['Média Soft Skills'] = df_filtrado[soft_cols].mean(axis=1).round(1)
 
-            # Ordenar por nome
             if 'Colaborador' in df_exibicao.columns:
                 df_exibicao = df_exibicao.sort_values('Colaborador')
 
             st.dataframe(df_exibicao, use_container_width=True, hide_index=True, height=400)
 
-            # Download da matriz
             csv = df_exibicao.to_csv(index=False, encoding='utf-8-sig')
             st.download_button(
                 label="📥 Baixar Matriz (CSV)",
