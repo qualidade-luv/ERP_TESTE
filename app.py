@@ -10345,31 +10345,38 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     ]
 
     # ======================
-    # DESCRIÇÃO DE CADA HABILIDADE (USADA NO HTML A4)
+    # O QUE CADA ASSINATURA AVALIA (NOVO BLOCO VISUAL DO HTML A4)
     # ======================
-    HABILIDADES_DESCRICAO = {
-        'LER_PLANTAS_TECNICAS': 'Interpretar desenhos técnicos, cotas e especificações.',
-        'INSPECAO_VISUAL': 'Identificar defeitos e não conformidades visualmente.',
-        'CHOQUE_TERMICO': 'Aplicar corretamente o processo de choque térmico.',
-        'MENTORIA': 'Orientar e desenvolver colegas, compartilhando conhecimento.',
-        'NORMAS_QUALIDADE': 'Cumprir normas e procedimentos de qualidade.',
-        'SITEMA_ERP': 'Operar o sistema ERP para registro e consulta.',
-        'EXPEDICAO': 'Conhecer processos de expedição e movimentação.',
-        'TRS': 'Conhecer e aplicar indicadores de TRS.',
-        'OPERACAO_MAQUINA': 'Operar máquinas com segurança e eficiência.',
-        'PLANTAS_TECNICAS': 'Conhecer plantas técnicas e fluxos de processo.',
-        'COMUNICACAO': 'Clareza e objetividade na comunicação.',
-        'LIDERANCA': 'Conduzir equipes, motivar e decidir.',
-        'TRABALHO_EQUIPE': 'Colaboração e respeito no ambiente de trabalho.',
-        'CRIATIVIDADE': 'Propor ideias inovadoras e soluções criativas.',
-        'RESOLUCAO_PROBLEMAS': 'Analisar situações e encontrar soluções eficazes.',
-        'ADAPTABILIDADE': 'Flexibilidade diante de mudanças.',
-        'AGILIDADE': 'Rapidez e destreza na execução das tarefas.',
-        'INTELIGENCIA_EMOCIONAL': 'Autocontrole, empatia e equilíbrio emocional.',
-        'ASSIDUIDADE': 'Frequência e comparecimento regular ao trabalho.',
-        'PONTUALIDADE': 'Cumprimento rigoroso de horários e prazos.',
-        'PROATIVIDADE': 'Iniciativa para agir e propor melhorias.',
-    }
+    AVALIACAO_ASSINATURAS = [
+        {
+            "cargo": "Engenharia",
+            "icone": "⚙️",
+            "cor": "#0078D4",
+            "titulo": "Avaliação Técnica",
+            "descricao": "Valida o domínio técnico do colaborador: leitura de plantas, operação de máquinas, choque térmico, normas de qualidade, ERP e conhecimento dos processos produtivos.",
+        },
+        {
+            "cargo": "Diretoria",
+            "icone": "🏛️",
+            "cor": "#6B46C1",
+            "titulo": "Avaliação Estratégica",
+            "descricao": "Valida o alinhamento do colaborador com os objetivos da empresa: produtividade, iniciativa, liderança, visão de melhoria contínua e impacto no resultado operacional.",
+        },
+        {
+            "cargo": "Qualidade",
+            "icone": "✅",
+            "cor": "#107C10",
+            "titulo": "Avaliação de Conformidade",
+            "descricao": "Valida a aderência aos padrões de qualidade: inspeção visual, cumprimento de normas, rastreabilidade, disciplina operacional e prevenção de não conformidades.",
+        },
+        {
+            "cargo": "RH",
+            "icone": "👥",
+            "cor": "#E86C2C",
+            "titulo": "Avaliação Comportamental",
+            "descricao": "Valida as competências comportamentais: comunicação, trabalho em equipe, assiduidade, pontualidade, inteligência emocional, adaptabilidade e proatividade.",
+        },
+    ]
 
     # ======================
     # FUNÇÃO PARA CARREGAR DADOS DA PLANILHA
@@ -10457,12 +10464,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     # FUNDO BRANCO - SEM LILÁS - SEM ESPAÇO ENTRE EIXOS
     # ======================
     def criar_grafico_teia_unificado(colaborador_data, nome, funcao, turno, setor, hard_cols, soft_cols):
-        """
-        Cria um único gráfico de teia (radar) com Hard Skills e Soft Skills.
-        - Fundo BRANCO puro (sem lilás)
-        - Polígono único fechado corretamente (sem gap entre último e primeiro eixo)
-        - Preenchimento azul suave (Hard) e roxo suave (Soft) apenas DENTRO do polígono
-        """
         hard_values = [colaborador_data.get(col, 0) for col in hard_cols]
         soft_values = [colaborador_data.get(col, 0) for col in soft_cols]
 
@@ -10474,33 +10475,27 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
 
         N = len(all_skills)
         angles = np.linspace(0, 2 * np.pi, N, endpoint=False).tolist()
-        angles += angles[:1]  # Fecha o polígono
+        angles += angles[:1]
 
         values = all_values + all_values[:1]
 
-        # ===== FIGURA COM FUNDO BRANCO =====
         fig = plt.figure(figsize=(10, 8), facecolor='#FFFFFF')
         fig.patch.set_facecolor('#FFFFFF')
 
         ax = fig.add_subplot(111, projection='polar')
         ax.set_facecolor('#FFFFFF')
 
-        # ===== PREENCHIMENTO ÚNICO DO POLÍGONO (SEM LILÁS, SEM GAP) =====
-        # Um único fill cobre todo o polígono com transparência baixa.
-        # A cor base é azul (Hard). As Soft Skills ficam visualmente
-        # diferenciadas pelos marcadores e labels roxos, mas SEM criar
-        # um "leque" roxo entre os eixos.
+        # Preenchimento único do polígono (sem lilás, sem gap)
         ax.fill(angles, values, color=THEME['accent_cyan'], alpha=0.15)
         ax.plot(angles, values, 'o-', linewidth=2.5, color=THEME['accent_cyan'], alpha=0.9)
 
-        # ===== MARCADORES DIFERENCIADOS POR TIPO =====
-        # Hard = azul, Soft = roxo (só nos pontos, não no preenchimento)
+        # Marcadores diferenciados por tipo
         for i, (angle, value) in enumerate(zip(angles[:-1], all_values)):
             cor = THEME['accent_cyan'] if i < len(hard_cols) else THEME['accent_purple']
             ax.plot(angle, value, 'o', markersize=7, color=cor,
                     markeredgecolor='white', markeredgewidth=1.2, zorder=5)
 
-        # ===== LABELS DOS EIXOS =====
+        # Labels dos eixos
         ax.set_xticks(angles[:-1])
         labels = [skill.replace('_', ' ').title() for skill in all_skills]
         ax.set_xticklabels(labels, fontsize=8, fontweight='bold')
@@ -10511,14 +10506,14 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             else:
                 label.set_color(THEME['accent_purple'])
 
-        # ===== ESCALA E GRID =====
+        # Escala e grid
         ax.set_ylim(0, 5)
         ax.set_yticks([1, 2, 3, 4, 5])
         ax.set_yticklabels(['1', '2', '3', '4', '5'], fontsize=7, color='#605E5C')
         ax.grid(True, alpha=0.3, color='#E0E0E0', linewidth=0.8)
         ax.spines['polar'].set_color('#D1D1D1')
 
-        # ===== VALORES NAS PONTAS =====
+        # Valores nas pontas
         for i, (angle, value) in enumerate(zip(angles[:-1], all_values)):
             if value > 0:
                 cor = THEME['accent_cyan'] if i < len(hard_cols) else THEME['accent_purple']
@@ -10533,7 +10528,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                                       facecolor='white', alpha=0.9,
                                       edgecolor=cor, linewidth=0.8))
 
-        # ===== TÍTULO =====
+        # Título
         titulo_principal = f"👤 {nome}"
         if funcao and str(funcao).strip() and str(funcao).strip().lower() != 'nan':
             titulo_principal += f" | 📋 {funcao}"
@@ -10545,7 +10540,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         fig.suptitle(titulo_principal, fontsize=14, fontweight='bold',
                      color=THEME['text_primary'], y=1.02)
 
-        # ===== LEGENDA =====
+        # Legenda
         from matplotlib.patches import Patch
         legend_elements = [
             Patch(facecolor=THEME['accent_cyan'], alpha=0.3, label='🛠️ Hard Skills'),
@@ -10554,7 +10549,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         ax.legend(handles=legend_elements, loc='upper right',
                   bbox_to_anchor=(1.10, 1.10), fontsize=9, framealpha=0.9)
 
-        # ===== MÉDIAS NO RODAPÉ =====
+        # Médias no rodapé
         media_hard = sum(hard_values) / len(hard_values) if hard_values else 0
         media_soft = sum(soft_values) / len(soft_values) if soft_values else 0
 
@@ -10567,15 +10562,8 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
 
     # ======================
     # FUNÇÃO PARA GERAR SVG DA TEIA (PARA HTML A4)
-    # POLÍGONO ÚNICO FECHADO - SEM GAP - FUNDO BRANCO
     # ======================
-    def _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=560):
-        """
-        Gera SVG inline do gráfico teia com fundo branco puro.
-        - Polígono único fechado (sem gap entre último e primeiro eixo)
-        - Hard Skills: marcadores azuis; Soft Skills: marcadores roxos
-        - Preenchimento único azul suave (sem lilás)
-        """
+    def _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=520):
         cx = cy = tamanho / 2
         raio = tamanho * 0.36
         n = len(all_skills)
@@ -10586,7 +10574,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             r = raio * (valor / max_val)
             return cx + r * _math.cos(ang), cy + r * _math.sin(ang)
 
-        # Grid (anéis)
         aneis = []
         for nivel in range(1, max_val + 1):
             pts = []
@@ -10597,7 +10584,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 f'<polygon points="{" ".join(pts)}" fill="none" stroke="#E0E0E0" stroke-width="1"/>'
             )
 
-        # Eixos radiais
         linhas = []
         for i in range(n):
             x, y = ponto(i, max_val)
@@ -10605,7 +10591,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="#D1D1D1" stroke-width="1"/>'
             )
 
-        # Polígono dos dados - FECHADO CORRETAMENTE (sem gap)
         pts_dados = []
         for i, v in enumerate(all_values):
             x, y = ponto(i, v)
@@ -10615,7 +10600,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             f'fill="rgba(0,120,212,0.15)" stroke="#0078D4" stroke-width="2.5" stroke-linejoin="round"/>'
         )
 
-        # Pontos (Hard = azul, Soft = roxo)
         pontos = []
         for i, v in enumerate(all_values):
             x, y = ponto(i, v)
@@ -10625,12 +10609,11 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                 f'stroke="#FFFFFF" stroke-width="1.5"/>'
             )
 
-        # Labels dos eixos
         labels = []
         for i, skill in enumerate(all_skills):
             ang = -_math.pi / 2 + (2 * _math.pi * i / n)
-            lx = cx + (raio + 40) * _math.cos(ang)
-            ly = cy + (raio + 40) * _math.sin(ang)
+            lx = cx + (raio + 38) * _math.cos(ang)
+            ly = cy + (raio + 38) * _math.sin(ang)
             anchor = "middle"
             if _math.cos(ang) > 0.3:
                 anchor = "start"
@@ -10640,21 +10623,20 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             label_txt = skill.replace('_', ' ').title()
             labels.append(
                 f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" '
-                f'font-family="Barlow, Arial, sans-serif" font-size="9.5" font-weight="700" '
+                f'font-family="Barlow, Arial, sans-serif" font-size="9" font-weight="700" '
                 f'fill="{cor_txt}">{label_txt}</text>'
             )
 
-        # Valores numéricos
         valores_txt = []
         for i, v in enumerate(all_values):
             if v > 0:
                 ang = -_math.pi / 2 + (2 * _math.pi * i / n)
-                vx = cx + (raio * (v / max_val) + 13) * _math.cos(ang)
-                vy = cy + (raio * (v / max_val) + 13) * _math.sin(ang)
+                vx = cx + (raio * (v / max_val) + 12) * _math.cos(ang)
+                vy = cy + (raio * (v / max_val) + 12) * _math.sin(ang)
                 cor_txt = "#0078D4" if i < hard_count else "#6B46C1"
                 valores_txt.append(
                     f'<text x="{vx:.1f}" y="{vy:.1f}" text-anchor="middle" '
-                    f'font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" '
+                    f'font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" '
                     f'fill="{cor_txt}">{v:.0f}</text>'
                 )
 
@@ -10674,16 +10656,17 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     # ======================
     # FUNÇÃO PARA GERAR HTML A4 (UMA PÁGINA SÓ)
     # ======================
-    def gerar_html_a4_habilidades(nome, funcao, turno, setor, all_skills, all_values, hard_count):
+    def gerar_html_a4_habilidades(nome, funcao, turno, setor, all_skills, all_values, hard_count, matricula=""):
         """
         Gera HTML em padrão A4 com TUDO em UMA PÁGINA:
           - Título "Gráfico Teia de Aranha"
-          - Dados do funcionário + data de emissão
-          - Gráfico teia centralizado e grande (560px)
-          - Estatísticas + tabela de descrições compacta
-          - Campos de assinatura: Engenharia, Diretoria, Qualidade e RH
+          - Dados do colaborador AMPLIADOS (grade 3x2)
+          - Gráfico teia centralizado e grande
+          - Estatísticas
+          - Novo bloco visual "O que cada assinatura avalia" (4 cards)
+          - Campos de assinatura (Engenharia, Diretoria, Qualidade, RH)
         """
-        svg = _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=560)
+        svg = _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=520)
         data_emissao = datetime.now().strftime("%d/%m/%Y %H:%M")
 
         hard_values = all_values[:hard_count]
@@ -10702,21 +10685,20 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             maior = menor = 0
             eixo_maior = eixo_menor = "—"
 
-        # Tabela compacta de habilidades (2 colunas por linha para caber em 1 página)
-        linhas_notas = ""
-        for i, (skill, valor) in enumerate(zip(all_skills, all_values)):
-            nome_hab = skill.replace('_', ' ').title()
-            tipo = "Hard" if i < hard_count else "Soft"
-            cor_tipo = "#0078D4" if i < hard_count else "#6B46C1"
-            descricao = HABILIDADES_DESCRICAO.get(skill, "")
-            cor_nota = "#107C10" if valor >= 4 else ("#E86C2C" if valor >= 2.5 else "#E81123")
-            linhas_notas += f'''
-            <tr>
-                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;font-weight:600;color:#1E1E1E;font-size:8px;">{nome_hab}</td>
-                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;text-align:center;font-size:7px;font-weight:700;color:{cor_tipo};">{tipo}</td>
-                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:{cor_nota};font-size:8.5px;">{valor:.0f}/5</td>
-                <td style="padding:3px 6px;border-bottom:1px solid #E0E0E0;color:#605E5C;font-size:7.5px;">{descricao}</td>
-            </tr>
+        # Cards "o que cada assinatura avalia"
+        cards_avaliacao = ""
+        for av in AVALIACAO_ASSINATURAS:
+            cards_avaliacao += f'''
+            <div class="aval-card" style="border-left-color:{av['cor']};">
+                <div class="aval-card-header">
+                    <span class="aval-icon" style="color:{av['cor']};">{av['icone']}</span>
+                    <div>
+                        <div class="aval-cargo" style="color:{av['cor']};">{av['cargo']}</div>
+                        <div class="aval-titulo">{av['titulo']}</div>
+                    </div>
+                </div>
+                <div class="aval-desc">{av['descricao']}</div>
+            </div>
             '''
 
         html = f'''<!DOCTYPE html>
@@ -10725,7 +10707,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
 <meta charset="UTF-8">
 <title>Gráfico Teia de Aranha - {nome}</title>
 <style>
-    @page {{ size: A4 portrait; margin: 8mm; }}
+    @page {{ size: A4 portrait; margin: 7mm; }}
     * {{ box-sizing: border-box; }}
     html, body {{
         height: 100%;
@@ -10740,8 +10722,8 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         print-color-adjust: exact;
     }}
     .page {{
-        width: 194mm;
-        height: 281mm;
+        width: 196mm;
+        height: 283mm;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
@@ -10750,7 +10732,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     }}
     .header {{
         border-bottom: 3px solid #6B46C1;
-        padding-bottom: 6px;
+        padding-bottom: 5px;
         margin-bottom: 6px;
         display: flex;
         justify-content: space-between;
@@ -10759,7 +10741,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     }}
     .header .title {{
         font-family: 'Rajdhani', Arial, sans-serif;
-        font-size: 20px;
+        font-size: 19px;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -10778,39 +10760,44 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         color: #605E5C;
         text-align: right;
     }}
+
+    /* ===== DADOS DO COLABORADOR AMPLIADOS ===== */
     .info-grid {{
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4px 16px;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 5px 14px;
         background: #F8F9FC;
         border: 1px solid #D1D1D1;
-        border-radius: 5px;
-        padding: 6px 10px;
-        margin-bottom: 6px;
+        border-left: 3px solid #6B46C1;
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin-bottom: 8px;
         flex-shrink: 0;
     }}
     .info-item {{
-        font-size: 9px;
         display: flex;
-        gap: 6px;
-        align-items: baseline;
+        flex-direction: column;
+        gap: 2px;
     }}
     .info-item .label {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 7px;
+        font-size: 6.5px;
         text-transform: uppercase;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.12em;
         color: #605E5C;
-        min-width: 70px;
+        font-weight: 600;
     }}
     .info-item .value {{
-        font-weight: 600;
+        font-weight: 700;
         color: #1E1E1E;
-        flex: 1;
+        font-size: 10.5px;
         border-bottom: 1px solid #C0C0C0;
-        padding-bottom: 1px;
-        font-size: 9.5px;
+        padding-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }}
+
     .chart-area {{
         display: flex;
         justify-content: center;
@@ -10821,8 +10808,9 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     .chart-area svg {{
         max-width: 100%;
         height: auto;
-        max-height: 118mm;
+        max-height: 104mm;
     }}
+
     .section-title {{
         font-family: 'Rajdhani', Arial, sans-serif;
         font-size: 11px;
@@ -10832,14 +10820,15 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         color: #6B46C1;
         border-bottom: 1px solid #D1D1D1;
         padding-bottom: 2px;
-        margin: 4px 0 4px 0;
+        margin: 4px 0 5px 0;
         flex-shrink: 0;
     }}
+
     .stats-grid {{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 6px;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
         flex-shrink: 0;
     }}
     .stat-card {{
@@ -10847,7 +10836,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         border: 1px solid #D1D1D1;
         border-top: 2px solid #6B46C1;
         border-radius: 5px;
-        padding: 4px 6px;
+        padding: 5px 6px;
         text-align: center;
     }}
     .stat-card .stat-label {{
@@ -10857,10 +10846,11 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         letter-spacing: 0.1em;
         color: #605E5C;
         margin-bottom: 2px;
+        font-weight: 600;
     }}
     .stat-card .stat-value {{
         font-family: 'Rajdhani', Arial, sans-serif;
-        font-size: 16px;
+        font-size: 17px;
         font-weight: 700;
         color: #6B46C1;
         line-height: 1;
@@ -10868,27 +10858,62 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     .stat-card .stat-sub {{
         font-size: 6.5px;
         color: #605E5C;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }}
+
+    /* ===== NOVO BLOCO: O QUE CADA ASSINATURA AVALIA ===== */
+    .aval-grid {{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 8px;
+        flex-shrink: 0;
+    }}
+    .aval-card {{
+        background: #FFFFFF;
+        border: 1px solid #D1D1D1;
+        border-left: 3px solid #6B46C1;
+        border-radius: 5px;
+        padding: 5px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }}
+    .aval-card-header {{
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }}
+    .aval-icon {{
+        font-size: 14px;
+        line-height: 1;
+    }}
+    .aval-cargo {{
+        font-family: 'Rajdhani', Arial, sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1;
+    }}
+    .aval-titulo {{
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #605E5C;
         margin-top: 1px;
     }}
-    table.notas {{
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 8px;
-        margin-bottom: 4px;
-        flex-shrink: 1;
-        overflow: hidden;
+    .aval-desc {{
+        font-size: 7.5px;
+        color: #4B5563;
+        line-height: 1.25;
     }}
-    table.notas th {{
-        background: #F8F9FC;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 6.5px;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #6B46C1;
-        padding: 3px 6px;
-        border-bottom: 1.5px solid #6B46C1;
-        text-align: left;
-    }}
+
+    /* ===== ASSINATURAS ===== */
     .assinaturas {{
         margin-top: auto;
         padding-top: 8px;
@@ -10905,11 +10930,11 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
     }}
     .assinatura .linha {{
         border-top: 1px solid #1E1E1E;
-        margin: 26px 4px 3px 4px;
+        margin: 30px 4px 3px 4px;
     }}
     .assinatura .cargo {{
         font-family: 'JetBrains Mono', monospace;
-        font-size: 7px;
+        font-size: 7.5px;
         text-transform: uppercase;
         letter-spacing: 0.1em;
         color: #1E1E1E;
@@ -10943,6 +10968,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         </div>
     </div>
 
+    <!-- DADOS DO COLABORADOR (AMPLIADOS - 3x2) -->
     <div class="info-grid">
         <div class="info-item">
             <span class="label">Colaborador</span>
@@ -10960,12 +10986,22 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             <span class="label">Setor</span>
             <span class="value">{setor or '—'}</span>
         </div>
+        <div class="info-item">
+            <span class="label">Matrícula / ID</span>
+            <span class="value">{matricula or '—'}</span>
+        </div>
+        <div class="info-item">
+            <span class="label">Data de Emissão</span>
+            <span class="value">{data_emissao}</span>
+        </div>
     </div>
 
+    <!-- GRÁFICO TEIA -->
     <div class="chart-area">
         {svg}
     </div>
 
+    <!-- ESTATÍSTICAS -->
     <div class="section-title">Estatísticas</div>
     <div class="stats-grid">
         <div class="stat-card">
@@ -10990,21 +11026,13 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         </div>
     </div>
 
-    <div class="section-title">O que representa cada habilidade</div>
-    <table class="notas">
-        <thead>
-            <tr>
-                <th style="width:24%;">Habilidade</th>
-                <th style="width:9%;text-align:center;">Tipo</th>
-                <th style="width:9%;text-align:center;">Nota</th>
-                <th>Descrição</th>
-            </tr>
-        </thead>
-        <tbody>
-            {linhas_notas}
-        </tbody>
-    </table>
+    <!-- NOVO BLOCO: O QUE CADA ASSINATURA AVALIA -->
+    <div class="section-title">O que cada assinatura avalia</div>
+    <div class="aval-grid">
+        {cards_avaliacao}
+    </div>
 
+    <!-- ASSINATURAS -->
     <div class="assinaturas">
         <div class="assinaturas-grid">
             <div class="assinatura">
@@ -11168,6 +11196,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         funcao = row.get('FUNCAO', '')
         turno = row.get('TURNO', '')
         setor = row.get('SETOR', '')
+        matricula = row.get('MATRICULA', row.get('ID', ''))
 
         dados_colaborador = row.to_dict()
         fig = criar_grafico_teia_unificado(dados_colaborador, nome, funcao, turno, setor, hard_cols, soft_cols)
@@ -11179,7 +11208,8 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             all_skills = hard_cols + soft_cols
             all_values = [float(row.get(c, 0)) for c in all_skills]
             html_a4 = gerar_html_a4_habilidades(
-                nome, funcao, turno, setor, all_skills, all_values, len(hard_cols)
+                nome, funcao, turno, setor, all_skills, all_values, len(hard_cols),
+                matricula=str(matricula) if matricula else ""
             )
             st.download_button(
                 label="📄 Gerar HTML A4",
@@ -11230,6 +11260,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                     funcao = row.get('FUNCAO', '')
                     turno = row.get('TURNO', '')
                     setor = row.get('SETOR', '')
+                    matricula = row.get('MATRICULA', row.get('ID', ''))
 
                     dados_colaborador = row.to_dict()
                     fig = criar_grafico_teia_unificado(dados_colaborador, nome, funcao, turno, setor, hard_cols, soft_cols)
@@ -11242,7 +11273,8 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                             all_skills = hard_cols + soft_cols
                             all_values = [float(row.get(c, 0)) for c in all_skills]
                             html_a4 = gerar_html_a4_habilidades(
-                                nome, funcao, turno, setor, all_skills, all_values, len(hard_cols)
+                                nome, funcao, turno, setor, all_skills, all_values, len(hard_cols),
+                                matricula=str(matricula) if matricula else ""
                             )
                             st.download_button(
                                 label="📄 Gerar HTML A4",
