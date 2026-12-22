@@ -10560,7 +10560,7 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         plt.tight_layout()
         return fig
 
-    # ======================
+       # ======================
     # FUNÇÃO PARA GERAR SVG DA TEIA (PARA HTML A4)
     # ======================
     def _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=520):
@@ -10640,8 +10640,9 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
                     f'fill="{cor_txt}">{v:.0f}</text>'
                 )
 
+        # SVG usa 100% do container, mantendo viewBox quadrado
         svg = f'''
-        <svg xmlns="http://www.w3.org/2000/svg" width="{tamanho}" height="{tamanho}" viewBox="0 0 {tamanho} {tamanho}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {tamanho} {tamanho}" preserveAspectRatio="xMidYMid meet">
             <rect width="100%" height="100%" fill="#FFFFFF"/>
             {''.join(aneis)}
             {''.join(linhas)}
@@ -10661,9 +10662,9 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         Gera HTML em padrão A4 com TUDO em UMA PÁGINA:
           - Título "Gráfico Teia de Aranha"
           - Dados do colaborador AMPLIADOS (grade 3x2)
-          - Gráfico teia centralizado e grande
+          - Gráfico teia FLEXÍVEL (ocupa todo o espaço disponível)
           - Estatísticas
-          - Novo bloco visual "O que cada assinatura avalia" (4 cards)
+          - Bloco visual "O que cada assinatura avalia" (4 cards)
           - Campos de assinatura (Engenharia, Diretoria, Qualidade, RH)
         """
         svg = _svg_teia_aranha_habilidades(all_skills, all_values, hard_count, tamanho=520)
@@ -10685,7 +10686,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
             maior = menor = 0
             eixo_maior = eixo_menor = "—"
 
-        # Cards "o que cada assinatura avalia"
         cards_avaliacao = ""
         for av in AVALIACAO_ASSINATURAS:
             cards_avaliacao += f'''
@@ -10761,7 +10761,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         text-align: right;
     }}
 
-    /* ===== DADOS DO COLABORADOR AMPLIADOS ===== */
     .info-grid {{
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
@@ -10798,17 +10797,23 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         text-overflow: ellipsis;
     }}
 
+    /* ===== GRÁFICO FLEXÍVEL: OCUPA TODO O ESPAÇO DISPONÍVEL ===== */
     .chart-area {{
+        flex: 1 1 auto;
         display: flex;
         justify-content: center;
         align-items: center;
         margin: 2px 0 4px 0;
-        flex-shrink: 0;
+        min-height: 0;
+        width: 100%;
+        overflow: hidden;
     }}
     .chart-area svg {{
+        width: 100%;
+        height: 100%;
         max-width: 100%;
-        height: auto;
-        max-height: 104mm;
+        max-height: 100%;
+        display: block;
     }}
 
     .section-title {{
@@ -10864,7 +10869,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         text-overflow: ellipsis;
     }}
 
-    /* ===== NOVO BLOCO: O QUE CADA ASSINATURA AVALIA ===== */
     .aval-grid {{
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -10913,9 +10917,8 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         line-height: 1.25;
     }}
 
-    /* ===== ASSINATURAS ===== */
+    /* ===== ASSINATURAS (sem margin-top:auto - o gráfico já empurra) ===== */
     .assinaturas {{
-        margin-top: auto;
         padding-top: 8px;
         border-top: 1px solid #D1D1D1;
         flex-shrink: 0;
@@ -10968,7 +10971,6 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         </div>
     </div>
 
-    <!-- DADOS DO COLABORADOR (AMPLIADOS - 3x2) -->
     <div class="info-grid">
         <div class="info-item">
             <span class="label">Colaborador</span>
@@ -10996,12 +10998,10 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         </div>
     </div>
 
-    <!-- GRÁFICO TEIA -->
     <div class="chart-area">
         {svg}
     </div>
 
-    <!-- ESTATÍSTICAS -->
     <div class="section-title">Estatísticas</div>
     <div class="stats-grid">
         <div class="stat-card">
@@ -11026,13 +11026,11 @@ elif aba_selecionada == 'MAPEAMENTO DE HABILIDADES':
         </div>
     </div>
 
-    <!-- NOVO BLOCO: O QUE CADA ASSINATURA AVALIA -->
     <div class="section-title">O que cada assinatura avalia</div>
     <div class="aval-grid">
         {cards_avaliacao}
     </div>
 
-    <!-- ASSINATURAS -->
     <div class="assinaturas">
         <div class="assinaturas-grid">
             <div class="assinatura">
